@@ -1,0 +1,54 @@
+{
+  "name": "spoor",
+  "author": "Spoor",
+  "version": "0.7.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Spoor",
+    "uuid": "69fdde57-dc41-4cf8-bbf5-8d0349d286bc",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": ["gabbro"],
+    "capabilities": ["configurable"],
+    "configPage": "config.html",
+    "usesPermissions": [
+      {"name":"Internet","parameters":{"domains":["api.irail.be"]},"reason":"Fetch Belgian train departures from iRail","required":true},
+      {"name":"Location","reason":"Match the animated scenery to your first Pebble weather location","required":false}
+    ],
+    "plugin": {
+      "description":"The next Belgian train on your commute. Direction changes at noon in Belgium.",
+      "script":"src/pkjs/rail.js",
+      "sources":[{
+        "category":"transit","items":["commute"],
+        "properties":{
+          "name":["shortText"],"departure":["shortText"],"platform":["shortText"],
+          "arrival":["shortText"],"train":["shortText"],"delay":["numericValue","shortText"],
+          "minutes":["numericValue","shortText"],"summary":["shortText"]
+        },
+        "suggestedRefreshIntervalSec":60
+      }]
+    },
+    "watchapp": {
+      "watchface": false
+    },
+    "messageKeys": [
+      "Status","From","To","Rows","Reverse","Stamp","Alerts","Weather","Sunrise","Sunset"
+    ],
+    "resources": {
+      "media": [
+        {"name":"TRAIN_ICON","type":"bitmap","file":"train.png","menuIcon":true},
+        {"name":"MS96","type":"bitmap","file":"ms96.png"},
+        {"name":"DESIRO","type":"bitmap","file":"desiro.png"},
+        {"name":"M7","type":"bitmap","file":"m7.png"},
+        {"name":"SPRING_TOWN","type":"bitmap","file":"spring.png"},
+        {"name":"SUMMER_TOWN","type":"bitmap","file":"summer.png"},
+        {"name":"AUTUMN_TOWN","type":"bitmap","file":"autumn.png"},
+        {"name":"WINTER_TOWN","type":"bitmap","file":"winter.png"},
+        {"name":"NIGHT_TOWN","type":"bitmap","file":"night.png"},
+        {"name":"SNOW_TOWN","type":"bitmap","file":"snow.png"}
+      ]
+    }
+  }
+}

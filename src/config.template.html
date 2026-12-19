@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spoor · My commute</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#092852;--blue:#0055aa;--bright:#006ad4;--mist:#edf3fa;--line:#dce7f1;--sun:#ffdf47}
+body{margin:0;background:var(--mist);color:var(--ink);font:16px/1.35 system-ui,-apple-system,sans-serif}
+button,input{color:inherit;font:inherit;border:none;background:none;cursor:pointer}
+button{font-weight:650;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:3px solid #45a3f4;outline-offset:3px}
+[hidden]{display:none!important}
+main{max-width:510px;margin:auto;padding:0 18px 35px}
+header,.top,.segments,.actions,.row{display:flex;align-items:center;justify-content:space-between}
+header{padding:18px 0}
+.brand{display:flex;align-items:center;gap:8px;font-size:23px;font-weight:840;letter-spacing:-1px}
+header small{font-weight:650;color:#476785;font-size:12px}
+.logo{background:var(--blue);border-radius:11px;width:36px;height:36px;display:grid;place-items:center}
+svg{vertical-align:middle}
+h1,h2,p{margin:0}
+h1{font-size:29px;letter-spacing:-1px;line-height:1.2}
+.hint,footer{font-size:13px;color:#496482;line-height:1.5}
+.hint{margin:5px 0 15px}
+.picker{background:white;border-radius:22px;position:relative;padding:0 16px;box-shadow:0 4px 12px #16447708}
+.station{display:block;width:100%;text-align:left;padding:13px 39px 13px 39px;min-height:77px;position:relative}
+.station:first-child{border-bottom:1px solid var(--line)}
+.station:before{content:'';position:absolute;left:2px;top:calc(50% - 7px);width:10px;height:10px;border:3px solid var(--blue);border-radius:50%;background:white;z-index:1}
+.station:nth-child(2):before{background:var(--blue);box-shadow:inset 0 0 0 2px white}
+.station:first-child:after{content:'';position:absolute;width:3px;background:var(--blue);left:9px;top:50%;height:100%}
+.station small,.kicker{display:block;font-size:11px;font-weight:750;color:#507092;letter-spacing:1.3px;text-transform:uppercase}
+.station strong{display:block;font-size:19px;letter-spacing:-.4px;margin-top:3px;overflow-wrap:anywhere}
+.swap{position:absolute;top:calc(50% - 22px);right:13px;border-radius:50%;background:#e8f3ff;width:44px;height:44px;font-size:24px;color:var(--blue)}
+.swap.spin{animation:swap .32s ease-out}
+@keyframes swap{to{transform:rotate(180deg)}}
+.save{background:var(--blue);color:white;width:100%;border-radius:16px;margin-top:12px;padding:14px;min-height:50px}
+.save:disabled{opacity:.55}
+#feedback{font-size:13px;text-align:center;margin-top:6px;color:#184d69}
+.panel{margin-top:19px;background:white;border-radius:22px;padding:15px 15px 18px;text-align:center}
+.segments{border-radius:13px;background:var(--mist);padding:4px;gap:4px}
+.segments button{border-radius:10px;font-size:14px;flex:1;padding:10px 0;color:#44617f}
+.segments button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #194e7820;color:var(--blue)}
+.route{margin:13px 0;font-weight:680;font-size:14px;line-height:1.3;letter-spacing:-.25px}
+.route span{color:var(--bright);margin:0 5px}
+.device{position:relative;border-radius:50%;margin:16px auto;width:260px;height:260px;box-shadow:0 0 0 5px #192433,0 0 0 7px #c9d1da,0 10px 14px #152b4230;overflow:hidden;background:var(--blue);color:white;display:block;padding:0}
+.device:active{transform:none}
+.face{position:absolute;inset:0;display:block;overflow:hidden}
+.face.move{animation:slide .26s cubic-bezier(.15,.83,.3,1)}
+@keyframes slide{from{transform:translateY(var(--dir,100%))}}
+.face.flip{animation:flip .31s cubic-bezier(.2,.8,.2,1)}
+@keyframes flip{from{transform:translateX(var(--dir,100%))}}
+.count{display:flex;justify-content:center;align-items:center;color:#ffff55;gap:8px;font-size:14px;margin-top:16px;line-height:21px}
+.dest{display:block;font-size:21px;letter-spacing:-.65px;height:38px;line-height:34px;margin:0 22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticket{background:white;width:100%;height:90px;display:flex;align-items:center;justify-content:center;gap:14px;color:#000055}
+.departure{display:flex;flex-direction:column;align-items:center;width:133px}
+.departure b{font-size:42px;font-variant-numeric:tabular-nums;letter-spacing:-2px;line-height:1.2;font-weight:800}
+.departure small{color:var(--blue);font-size:15px}
+.departure small.late{color:#aa0000}
+.sign{display:flex;flex-direction:column;align-items:center;justify-content:center;width:66px;height:70px;color:white;background:var(--blue);border-radius:9px;line-height:1.18}
+.sign small{font-size:11px}
+.sign b{font-size:33px}
+.sign.changed{background:#ffff55;color:#000055;animation:pop .38s ease-out .13s}
+@keyframes pop{50%{transform:translateY(-7px)}}
+.arr{display:block;font-size:20px;margin-top:4px;letter-spacing:-.4px}
+.train{display:block;color:#aaffff;font-size:14px;margin-top:1px}
+.dots{display:flex;align-items:center;gap:11px;justify-content:center;margin-top:12px}
+.dots i{border-radius:50%;background:white;width:5px;height:5px}
+.dots .active{width:8px;height:8px;background:#ffff55}
+.track{display:block;background:#aaffff;height:2px;margin:19px 32px 9px;position:relative}
+.track:before,.track:after{content:'';position:absolute;top:-4px;left:-4px;background:var(--blue);border:3px solid white;border-radius:50%;width:4px;height:4px}
+.track:after{left:auto;right:-4px}
+.track svg{position:absolute;bottom:2px;left:calc(50% - 32px);animation:ride .25s ease-out}
+@keyframes ride{from{transform:translateX(-68px)}}
+.face.journey .dest{height:32px;line-height:30px}
+.journey .train{color:white}
+.via{display:block;background:white;padding:8px 0;color:var(--blue);font-size:17px}
+.via small{display:block;font-size:10px;letter-spacing:1px}
+.actions button{font-size:13px;padding:10px 8px;min-height:43px;color:var(--blue)}
+.caption{font-size:12px;color:#53708d}
+.links{display:flex;justify-content:center;gap:14px;margin-top:12px}
+.links a{color:var(--blue);font-weight:650;text-decoration:none;padding:9px 0}
+footer{padding:18px 4px 0}
+footer p+p{margin-top:10px}
+dialog{width:min(100%,510px);height:min(88dvh,720px);max-width:100%;padding:18px 18px 0;border:none;border-radius:24px 24px 0 0;color:var(--ink);margin:auto auto 0}
+dialog[open]{display:flex;flex-direction:column;animation:sheet .23s ease-out}
+@keyframes sheet{from{transform:translateY(50px);opacity:0}}
+dialog::backdrop{background:#00194177}
+dialog h2{font-size:22px;letter-spacing:-.6px}
+dialog input{width:100%;padding:14px;background:var(--mist);border-radius:14px;margin:15px 0}
+#close{color:var(--blue);min-height:40px}
+#results{overflow-y:auto;overscroll-behavior:contain}
+#results button{display:block;width:100%;border-bottom:1px solid var(--line);padding:14px 6px;text-align:left}
+#results small{display:block;font-size:12px;color:#577492;font-weight:400}
+.alert{display:flex;align-items:center;gap:12px;font-size:13px;margin:14px 6px 0}
+.alert input{accent-color:var(--blue);width:21px;height:21px;flex:none}
+.overview .count{margin-top:12px;height:21px}
+.overview .count svg{width:20px;height:20px}
+.overview .dest{height:31px;line-height:28px;font-size:18px}
+.overview .ticket{height:77px;gap:12px;padding-right:16px;position:relative}
+.ticket:before{content:'';position:absolute;left:148px;height:100%;border-left:1px dashed #aaa}
+.ticket:after{content:'';position:absolute;left:144px;width:9px;height:100%;background:radial-gradient(circle at top,var(--blue) 4px,transparent 4px),radial-gradient(circle at bottom,#005 4px,transparent 4px)}
+.overview .sign{height:62px}
+.overview .departure small{font-size:13px}
+.strip{display:block;background:#000055;color:white;line-height:31px;font-size:14px}
+.mini{display:grid;grid-template-columns:58px 60px 44px;gap:3px;align-items:center;justify-content:center;height:32px;font-size:17px}
+.mini small{font-size:13px;color:#aff}
+.mini b{font-size:14px;background:#000055;border-radius:5px;line-height:21px}
+.mini .late{color:#ff5}
+.mini .changed,.count.urgent{background:#ff5;color:#005}
+.count.urgent{width:108px;border-radius:12px;margin-inline:auto;font-size:17px}
+.urgent svg rect:first-child{fill:#005}
+.overview.move{animation:none}
+.move .expanded{display:block;animation:shift .25s ease-out}
+.move .departure b{animation:fold .26s ease-out}
+@keyframes shift{from{transform:translateY(calc(var(--dir) * -.296))}}
+@keyframes fold{from{transform:scaleY(.12)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<main>
+<header><div class="brand"><span class="logo"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="2" width="18" height="21" rx="5" fill="white"/><rect x="8" y="6" width="12" height="7" rx="2" fill="#0055aa"/><path d="M10 22l-3 4m11-4 3 4" stroke="white" stroke-width="2.6"/><circle cx="10" cy="18" r="1.7" fill="#0055aa"/><circle cx="18" cy="18" r="1.7" fill="#0055aa"/></svg></span>Spoor</div><small>Belgian rail · Pebble</small></header>
+<h1>My commute</h1>
+<p class="hint">To work in the morning. Back home from noon, Belgian time.</p>
+<div class="picker">
+  <button class="station" id="home"><small>Home station</small><strong>Choose a station</strong></button>
+  <button class="station" id="work"><small>Work station</small><strong>Choose a station</strong></button>
+  <button id="swap" class="swap" aria-label="Swap stations">⇅</button>
+</div>
+<label class="alert"><input id="alerts" type="checkbox">Vibrate at five minutes and for platform changes while Spoor is open.</label>
+<button id="save" class="save" disabled>Save commute</button>
+<div id="feedback" role="status"></div>
+<section class="panel">
+  <div class="segments"><button id="out" aria-pressed="true">Before 12:00</button><button id="back" aria-pressed="false">From 12:00</button></div>
+  <div class="route" id="route"></div>
+  <button class="device" id="watch" aria-label="Toggle journey details"><span id="face" class="face"></span></button>
+  <div class="actions"><button id="prev">↑ Earlier</button><button id="select">Details</button><button id="next">Later ↓</button></div>
+  <div class="caption">Interactive preview · sample times and platforms</div>
+  <select id="fleet" hidden aria-label="Launch animation" style="display:block;margin:14px auto 0;border:none;background:var(--mist);padding:10px;border-radius:10px;color:var(--ink);font:inherit;font-size:14px">
+    <option value="ride">Spring dawn · MS96</option>
+    <option value="desiro">Summer noon · Desiro</option>
+    <option value="m7">Autumn dusk · M7</option>
+    <option value="night">Starry night · MS96</option>
+    <option value="grey">Grey skies · Desiro</option>
+    <option value="rain">Rain · M7</option>
+    <option value="snow">Snow at night · MS96</option>
+    <option value="clouds">Passing clouds · Desiro</option>
+  </select>
+  <button id="replay" hidden style="color:var(--blue);padding:14px 0 0;font-size:14px">▶ Replay watch launch</button>
+</section>
+<footer><p>On your watch, press Up or Down to browse departures, Select for details or hold Select to reverse your route.</p>
+<p>Allow Location in Pebble to match the sky to your first Pebble weather location. Otherwise the scene follows the watch clock and seasons.</p>
+<p>Independent app using iRail station and journey data. Your station pair is stored on the phone and sent to iRail for departures. Check station signs before boarding.</p>
+<div id="webNote" hidden><p>Browser preview only. Your choices stay in this browser. Set your commute in Spoor’s Pebble app settings to use live trains.</p>
+<div class="links"><a href="boards.png">Emulator screens</a><a href="spoor.pbw" download>Download for Round 2</a></div></div></footer>
+</main>
+<dialog id="sheet"><div class="top"><h2 id="heading">Station</h2><button id="close">Done</button></div><input id="query" type="search" autocomplete="off" placeholder="Search stations" aria-label="Station name"><div id="results"></div></dialog>
+<script>
+const demo=false;
+const stations=/*STATIONS*/[];
+const $=id=>document.getElementById(id);
+let route={}, editing, back=false, index=0, details=false, ready=demo;
+const station=id=>stations.find(s=>s[0]===id);
+function entry(s){return {id:s[0],name:s[1]}}
+const sample={home:entry(station('008892007')),work:entry(station('008813003'))};
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const search=stations.map(s=>s.slice(1).map(norm));
+function results(){
+  const q=norm($('query').value), other=route[editing==='home'?'work':'home'];
+  let list=q?stations.map((s,i)=>[s,Math.min(...search[i].map(n=>n.indexOf(q)<0?999:n.indexOf(q)))]).filter(x=>x[1]!==999).sort((a,b)=>a[1]-b[1]).map(x=>x[0]):
+    ['008813003','008821006','008892007','008814001','008833001','008891009','008822004','008841004'].map(station);
+  $('results').innerHTML='';$('results').scrollTop=0;
+  for(const s of list.filter(s=>!other||other.id!==s[0]).slice(0,40)){
+    const b=document.createElement('button');b.textContent=s[1];
+    if(s.length>2){const a=document.createElement('small');a.textContent=s.slice(2).join(' · ');b.append(a)}
+    b.onclick=()=>{route[editing]=entry(s);$('sheet').close();$('feedback').textContent='';render('flip')};
+    $('results').append(b);
+  }
+  if(!$('results').childElementCount)$('results').textContent='No matching stations. Try another spelling.';
+}
+for(const key of ['home','work'])$(key).onclick=()=>{
+  editing=key;$('heading').textContent=key==='home'?'Home station':'Work station';
+  $('query').value='';results();$('sheet').showModal();$('query').focus();
+};
+$('query').oninput=results;$('close').onclick=()=>$('sheet').close();
+$('swap').onclick=()=>{[route.home,route.work]=[route.work,route.home];$('swap').classList.remove('spin');void $('swap').offsetWidth;$('swap').classList.add('spin');$('feedback').textContent='';render('flip')};
+$('alerts').onchange=()=>{route.alerts=$('alerts').checked;$('feedback').textContent=''};
+const rows=[['08:14','08:51','IC 1510','6',5],['08:27','09:04','IC 512','9',18],['08:42','09:19','IC 2810','4',33],['09:02','09:39','IC 2010','2',53]];
+function render(motion='',dir=1){
+  for(const key of ['home','work'])$(key).querySelector('strong').textContent=route[key]?.name||'Choose a station';
+  $('save').disabled=!ready||!route.home||!route.work||route.home.id===route.work.id;
+  const home=(route.home||sample.home).name, work=(route.work||sample.work).name;
+  const from=back?work:home,to=back?home:work;
+  $('out').setAttribute('aria-pressed',!back);$('back').setAttribute('aria-pressed',back);
+  $('route').textContent=from+'  →  '+to;
+  const [dep,arr,train,plat,min]=rows[index], tm=v=>back?String(+v.slice(0,2)+9)+v.slice(2):v;
+  $('alerts').checked=!!route.alerts;
+  const dest='<span class="dest"></span>';
+  const face=$('face');
+  face.className='face';void face.offsetWidth;face.style.setProperty('--dir',dir*100+'%');face.className='face '+motion;
+  if(details){
+    face.classList.add('journey');
+    const car='<rect y="1" width="30" height="13" rx="3" fill="white"/><path stroke="#005" stroke-width="5" stroke-dasharray="5 1" d="M3 6h24"/><path stroke="#05a" stroke-width="2" d="M2 11h26"/><circle cx="6" cy="14" r="2"/><circle cx="24" cy="14" r="2"/>';
+    const rail=`<span class="track"><svg width="64" height="16" fill="#005" aria-hidden="true">${car}<g transform="translate(61) scale(-1 1)">${car}</g><path stroke="red" stroke-width="4" d="M25 2v11M36 2v11"/><rect x="57" y="6" width="6" height="7" rx="2" fill="#ff5"/></svg></span>`;
+    face.innerHTML=`<span class="count">${train} · 37 min</span>${dest}<span class="train">${tm(dep)} · ${index===2?'New plat':'Plat'} ${plat}</span>${rail}<span class="via"><small>JOURNEY</small>Direct train</span>${dest}<span class="count" style="margin:0">Arrive ${tm(arr)}</span>`;
+  }
+  if(!details){
+    face.classList.add('overview');
+    const first=Math.max(0,index-2);
+    face.innerHTML='<span class="count '+(min<=5?'urgent':'')+'">'+document.querySelector('.logo').innerHTML+' IN '+min+' MIN</span>'+dest+
+      rows.slice(first,first+3).map(([d,a,n,p],k)=>{
+        const i=first+k;
+        if(i!==index)return `<span class="mini">${tm(d)}<small class="${i===1?'late':''}">${i===1?'+5m':'→ '+tm(a)}</small><b class="${i===2?'changed':''}">P${p}</b></span>`;
+        return `<span class="expanded"><span class="ticket"><span class="departure"><b>${tm(d)}</b><small class="${i===1?'late':''}">${i===1?tm('08:22')+'  +5 min':'On time · Direct'}</small></span><span class="sign ${i===2?'changed':''}"><small>${i===2?'NEW PLAT':'PLAT'}</small><b>${p}</b></span></span><span class="strip">Arrive ${tm(a)} · ${n}</span></span>`;
+      }).join('');
+  }
+  face.querySelectorAll('.dest').forEach((el,i)=>{el.textContent=details&&!i?from:to;if(el.textContent.length>15)el.style.fontSize='17px'});
+  $('select').textContent=details?'Departure':'Details';
+}
+function flip(){details=!details;render('flip',details?1:-1)}
+$('watch').onclick=$('select').onclick=flip;
+function move(dir){index=(index+dir+rows.length)%rows.length;render('move',dir)}
+$('next').onclick=()=>move(1);$('prev').onclick=()=>move(-1);
+function change(v){back=v;index=0;details=false;render('flip',back?1:-1)}
+$('out').onclick=()=>change(false);$('back').onclick=()=>change(true);
+let target;
+if(demo){
+  $('fleet').hidden=false;
+  $('replay').hidden=false;
+  let playback;
+  $('replay').onclick=()=>{
+    clearTimeout(playback);
+    const film=new Image(260,260);
+    film.alt='Spoor launch · sample commute';
+    const stop=()=>{film.remove();$('replay').textContent='▶ Replay watch launch'};
+    if($('watch').querySelector('img')){
+      $('watch').querySelector('img').remove();stop();return;
+    }
+    film.style.cssText='position:absolute;inset:0';
+    film.onload=()=>{playback=setTimeout(stop,4850)};
+    film.onerror=stop;
+    $('watch').append(film);
+    $('replay').textContent='Stop replay';
+    film.src=$('fleet').value+'.gif?play='+Date.now();
+  };
+  document.addEventListener('click',e=>{
+    if(e.target!==$('replay') && $('watch').querySelector('img'))$('replay').click();
+  },true);
+  try{route=JSON.parse(localStorage.getItem('spoor-preview'))||{...sample}}catch(e){route={...sample}}
+  $('webNote').hidden=false;$('save').textContent='Save preview';
+}else if(typeof Pebble!=='undefined'){
+  Pebble.addEventListener('ready',async e=>{
+    if(e.target!=='plugin'&&e.target!=='pkjs')return;
+    try{
+      const state=await Pebble.sendMessage(e.target,{type:'load'});
+      if(!ready){route=state.route||{};ready=true;render()}
+      if(!target||e.target==='pkjs')target=e.target;
+    }catch(e){if(!ready)$('feedback').textContent='Reopen settings to connect.'}
+  });
+}
+$('save').onclick=async()=>{
+  $('save').disabled=true;
+  try{
+    if(demo)localStorage.setItem('spoor-preview',JSON.stringify(route));
+    else {
+      const reply=await Pebble.sendMessage(target,{type:'save',route});
+      if(!reply.route)throw new Error('Save failed');
+    }
+    $('feedback').textContent=demo?'Saved in this browser.':'Saved. Your commute is ready.';
+  }catch(e){$('feedback').textContent='Could not save your commute. Try again.'}
+  render();
+};
+render();
+</script></html>

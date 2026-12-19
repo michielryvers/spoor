@@ -1,0 +1,10 @@
+/build/
+/.lock-waf*
+/config.html
+/mobile/index.html
+/*.png
+*.pbw
+*.map
+__pycache__/
+.env*
+.DS_Store
